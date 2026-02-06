@@ -7,6 +7,7 @@ import { UserButton, useClerk } from "@clerk/clerk-react";
 import { useSelector } from "react-redux";
 
 
+
 const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const navigate = useNavigate();
   const user = useSelector((state)=>state.user.value)
