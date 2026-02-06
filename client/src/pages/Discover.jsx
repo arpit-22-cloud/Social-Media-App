@@ -1,24 +1,48 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { dummyConnectionsData } from "../assets/assets";
 import Loading from "../components/Loading";
 import UserCard from "../components/UserCard";
 import { Search } from "lucide-react";
+import { useAuth } from "@clerk/clerk-react";
+import toast from "react-hot-toast";
+import { useDispatch } from "react-redux";
+import { fetchUser } from "../features/user/userSlice.js";
+import api from "../api/axios.js";
 
 const discover = () => {
+  const dispatch =useDispatch();
   const [input, setInput] = useState("");
-  const [users, setUsers] = useState(dummyConnectionsData);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
+const {getToken}=useAuth();
+
 
   const handelSearch = async (e) => {
     if (e.key === "Enter") {
-      setUsers([]);
-      setLoading(true);
-      setTimeout(() => {
-        setUsers(dummyConnectionsData);
-        setLoading(false);
-      }, 1000);
+     try {
+      setUsers([])
+      setLoading(true)
+       const {data}= await api.post('/api/user/discover',{input},{headers:{Authorization:`Bearer ${await getToken()}`}})
+       data.success ? setUsers(data.users) : toast.error(data.message)
+       setLoading(false)
+       setInput('')
+     } catch (error) {
+      toast.error(error.message)
+      
+     }
+     setLoading(false)    
     }
   };
+
+
+
+useEffect(()=>{
+  getToken().then((token)=>{
+    
+      dispatch(fetchUser(token))
+    
+  })
+},[])
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
@@ -45,7 +69,7 @@ const discover = () => {
                 className="pl-10 sm:pl-12 py-2 w-full border border-gray-300 rounded-md max-sm:text-sm"
                 onChange={(e) => setInput(e.target.value)}
                 value={input}
-                onkeyUp={handelSearch}
+                onKeyUp={handelSearch}
               />
             </div>
           </div>

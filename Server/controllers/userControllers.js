@@ -161,7 +161,7 @@ export const unfollowUser = async (req, res) => {
     await touser.save();
     res.json({
       success: true,
-      message: "you are no longer following this user",
+      message: "Now you are Unfollow this User ",
     });
   } catch (error) {
     console.error(error);

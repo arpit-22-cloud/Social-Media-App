@@ -4,15 +4,41 @@ import { useState } from "react";
 import { BadgeCheck, Heart, MessageCircle, Share2 } from "lucide-react";
 import { dummyUserData } from "../assets/assets";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import api from '../api/axios.js'
+import {useAuth} from '@clerk/clerk-react'
+import toast from 'react-hot-toast'
+
+
 const PostCard = ({ post }) => {
+
+   
     const postWithHastags=post.content.replace(/(#\w+)/g,'<span class="text-indigo-600">$1</span>')
 
+    
 const[likes,setLikes]=useState(post.likes_count)
 
-const currentUser=dummyUserData
+const currentUser=useSelector((state)=>state.user.value)
+ const {getToken} = useAuth();
+const handelLike= async () => {
+    try {
+      const {data}=await api.post('/api/post/like',{postId:post._id},{headers:{Authorization:`Bearer ${await getToken()}`}})
+      if(data.success){
+        toast.success(data.message)
+        setLikes(prev=>{
+          if(prev.includes(currentUser._id)){
+            return prev.filter(id=> id !==currentUser._id)
+          }else{
+            return [...prev,currentUser._id]
+          }
+        })
+      }else{
+        toast.error(data.message)
 
-const handelLikes= async () => {
-    
+      }
+    } catch (error) {
+      toast.error(error.message)
+    }
 }
 const navigate=useNavigate();
 
@@ -38,6 +64,7 @@ const navigate=useNavigate();
           </div>
         </div>
       </div>
+     
       {/* content */}
       {post.content && (
         <div
@@ -49,14 +76,14 @@ const navigate=useNavigate();
       {/* images */}
 
       <div className="grid grid-cols-2 gap-2">
-        {post.image_urls.map((img,index)=>(
-            <img src={img} key={index} className={`w-full h-48 object-cover rounded-lg ${post.image_urls.length===1 && `col-span-2 h-auto`}`} alt="" />
+        {post.image_Urls.map((img,index)=>(
+            <img src={img} key={index} className={`w-full h-48 object-cover rounded-lg ${post.image_Urls.length===1 && `col-span-2 h-auto`}`} alt="" />
         ))}
       </div>
 {/* actions */}
 <div className=" flex items-center gap-4 text-gray-600 text-sm pt-2 border-t border-gray-300">
 <div className="flex items-center gap-1">
-    <Heart className={`w-4 h-4 cursor-pointer${likes.includes(currentUser._id)&& 'text-red-500 fill-red-500'}`} onClick={handelLikes }/>
+    <Heart className={`w-4 h-4 cursor-pointer ${likes.includes(currentUser._id) && 'text-red-500 fill-red-500'}`} onClick={handelLike}/>
     <span>{likes.length}</span>
 </div>
 <div className="flex items-center gap-1">

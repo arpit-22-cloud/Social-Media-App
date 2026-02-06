@@ -33,7 +33,7 @@ userRouter.post("/follow", protect, followUser);
 userRouter.post("/unfollow", protect, unfollowUser);
 userRouter.post("/connect", protect, sendConnectionRequest);
 userRouter.post("/accept", protect, acceptConnectionRequest);
-userRouter.post("/connections", protect, getUserConnection);
+userRouter.get("/connections", protect, getUserConnection);
 userRouter.post("/profiles", protect,getUserProfile);
 userRouter.get("/recent-messages", protect,getUserRecentMessages);
 

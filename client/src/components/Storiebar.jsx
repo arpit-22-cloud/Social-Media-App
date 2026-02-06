@@ -4,14 +4,35 @@ import { Plus } from "lucide-react";
 import moment from "moment";
 import StoryModel from "./StoryModel";
 import StoryViewer from "./StoryViewer";
+import { useAuth } from "@clerk/clerk-react";
+import toast from "react-hot-toast";
+import api from "../api/axios.js";
 
 const Storiebar = () => {
+  const {getToken}=useAuth();
   const [stories, setStories] = useState([]);
   const [ShowModel, setShowModel] = useState(false);
   const [viewStory, setViewStory] = useState(null);
+
+
   const fetchStories = async () => {
-    setStories(dummyStoriesData);
+     try {
+      const token= await getToken();
+      const {data}= await api.get('/api/story/get',{headers:{Authorization:`Bearer ${token}`}})
+      if(data.success){
+      setStories(data.stories)
+       
+      }else{
+        toast(data.message)
+
+      }
+    } catch (error) {
+      toast.error(error.message)
+    }
   };
+
+
+
   useEffect(() => {
     fetchStories();
   }, []);
@@ -55,13 +76,13 @@ const Storiebar = () => {
               <div className="absolute inset-0 z-1 rounded-lg bg-black overflow-hidden">
                 {story.media_type === "image" ? (
                   <img
-                    src={story.media_url}
+                    src={story.media_Urls}
                     alt=""
                     className="w-full h-full object-cover hover:scale-110 transition duration-500 opacity-70 hover:opacity-80"
                   />
                 ) : (
                   <video
-                    src={story.media_url}
+                    src={story.media_Urls}
                     className="w-full h-full object-cover hover:scale-110 transition duration-500 opacity-70 hover:opacity-80"
                   />
                 )}

@@ -1,12 +1,57 @@
 import React from "react";
 import { dummyUserData } from "../assets/assets";
 import { MapPin, MessageCircle, Plus, UserPlus } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { useAuth } from "@clerk/clerk-react";
+import { useNavigate } from "react-router-dom";
+import { fetchUser } from "../features/user/userSlice.js";
+import api from "../api/axios.js";
+import toast from "react-hot-toast";
+// import { fetchConnections } from "../features/connections/connectionsSlice.js";
 
 const UserCard = ({ user }) => {
-  const currentUser = dummyUserData;
+  const currentUser = useSelector((state)=>state.user.value);
+const {getToken}=useAuth()
+const dispatch =useDispatch()
+const navigate =useNavigate()
 
-  const handelFollow = async () => {};
-  const handelConnectionRequest = async () => {};
+
+  const handelFollow = async () => {
+ try {
+       const {data}= await api.post('/api/user/follow',{id:user._id},{headers:{Authorization:`Bearer ${await getToken()}`}})
+     if(data.success){
+        toast.success(data.message)
+      dispatch(fetchUser(await getToken()))
+      // dispatch(fetchConnections(await getToken()))
+      }else{
+        toast.error(data.message)
+
+      }
+    } catch (error) {
+      toast.error(error.message)
+    }
+  }
+
+  
+  const handelConnectionRequest = async () => {
+if(currentUser.connections.includes(user._id)){
+  return navigate('/message/' + user._id)
+}
+try {
+  const {data}= await api.post('/api/user/connect',{id:user._id},{headers:{Authorization:`Bearer ${await getToken()}`}})
+     if(data.success){
+        toast.success(data.message)
+   
+      }else{
+        toast.error(data.message)
+
+      }
+} catch (error) {
+  
+        toast.error(error.message)
+}
+
+  };
 
   return (
     <div
@@ -39,7 +84,7 @@ const UserCard = ({ user }) => {
         </div>
       </div>
       <div className="flex mt-4 gap-2">
-        {/* foloow button */}
+        {/* follow button */}
         <button onClick={handelFollow} disabled={currentUser?.following.includes(user._id)} className="w-full py-2 rounded-full flex justify-center items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 hober:from-indigo-600 hover:to-purple-700 active:scale-95 transition text-white cursor-pointer">
           <UserPlus className="w-4 h-4" />
           {currentUser?.following.includes(user._id)?'following':'Follow'}

@@ -20,7 +20,7 @@ export const sseController = (req, res) => {
   // add the client's response object to the connections object
   connections[userId] = res;
   // send an initial event to the client
-  res.write("log:Connected to SSE Stream/n/n");
+  res.write("log:Connected to SSE Stream\n\n");
   // Handel client disconnections
 
   req.on("close", () => {
@@ -40,7 +40,7 @@ export const sendMessage = async (req, res) => {
     let media_url = "";
     let message_type = image ? "image" : "text";
     if (message_type === "image") {
-      const fileBuffer = fs.readFileSyn(image.path);
+      const fileBuffer = fs.readFileSync(image.path);
       const response = await imageKit.upload({
         file: fileBuffer,
         fileName: image.originalname,
@@ -72,7 +72,7 @@ export const sendMessage = async (req, res) => {
     );
     if (connections[to_user_id]) {
       connections[to_user_id].write(
-        `dta:${json.stringify(messageWithUserData)}\n\n`,
+        `data:${JSON.stringify(messageWithUserData)}\n\n`,
       );
     }
   } catch (error) {
@@ -111,7 +111,8 @@ export const getChatMessages=async(req,res)=>{
 export const getUserRecentMessages=async(req,res)=>{
     try {
         const {userId}=req.auth();
-        const messages=(await Message.find({to_user_id:userId}.populate('from_user_id to_user_id'))).toSorted({created_At:-1});
+        const messages= await Message.find({to_user_id:userId}).populate('from_user_id to_user_id').sort({created_At:-1});
+        
         res.json({success:true,messages})
         
     } catch (error) {
