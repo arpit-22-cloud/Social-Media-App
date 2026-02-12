@@ -100,26 +100,35 @@ export const updateUserData = async (req, res) => {
 
 // Find user using username ,email location  name
 // discover users
-
 export const discoverUser = async (req, res) => {
   try {
     const { userId } = req.auth();
-    const { input } = req.params;
+    const { input } = req.body;
+
+    if (!input || input.trim() === "") {
+      return res.json({ success: true, users: [] });
+    }
+
     const allusers = await User.find({
       $or: [
-        { username: new RegExp(input, "i") },
-        { full_name: new RegExp(input, "i") },
-        { location: new RegExp(input, "i") },
-        { email: new RegExp(input, "i") },
+        { username: { $regex: input.trim(), $options: "i" } },
+        { full_name: { $regex: input.trim(), $options: "i" } },
+        { location: { $regex: input.trim(), $options: "i" } },
+        { email: { $regex: input.trim(), $options: "i" } },
       ],
     });
-    const filteredUsers = allusers.filter((user) => user._id !== userId);
+
+    const filteredUsers = allusers.filter(
+      (user) => user._id.toString() !== userId
+    );
+
     res.json({ success: true, users: filteredUsers });
   } catch (error) {
     console.error(error);
     res.json({ success: false, message: error.message });
   }
 };
+
 
 // follow user
 
